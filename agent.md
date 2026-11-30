@@ -42,8 +42,10 @@ starfall-ruins/
     config.js        <- constantes, résolution, palette
     input.js         <- clavier : état maintenu / appuyé une fois, axis()
     render.js        <- primitives Canvas (clear, rect, text, panel, grid)
-    game.js          <- machine à états title / playing / paused
-    main.js          <- boucle à pas fixe 60 FPS
+    map.js           <- 7 salles 30x20 tuiles, collisions, portes, rendu
+    entities.js      <- joueur, déplacement AABB, sprite procédural
+    game.js          <- machine à états title / playing / paused, caméra
+    main.js          <- boucle à pas fixe 60 FPS, hook #debug
   tests/
     .gitkeep         <- smoke test prévu en M5
 ```
@@ -54,7 +56,7 @@ starfall-ruins/
 main  (stable, toujours jouable)
   └── dev  (intégration)
         ├── dev-M0-foundations  (fusionnée et supprimée)
-        ├── dev-M1-world-movement
+        ├── dev-M1-world-movement  (fusionnée et supprimée)
         ├── dev-M2-combat-enemies
         ├── dev-M3-items-progression
         ├── dev-M4-boss-loop
@@ -75,7 +77,7 @@ main  (stable, toujours jouable)
 | Milestone | Branche | Tag | État |
 | --- | --- | --- | --- |
 | M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [x] terminé |
-| M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [ ] à faire |
+| M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [x] terminé |
 | M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [ ] à faire |
 | M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [ ] à faire |
 | M4 — Boss & boucle complète | `dev-M4-boss-loop` | `v0.4.0` | [ ] à faire |
@@ -83,12 +85,13 @@ main  (stable, toujours jouable)
 
 ## 5.1 État courant (30/11/2026)
 
-- M0 validé dans le navigateur : `titre -> jeu -> pause -> reprise`,
-  **0 erreur console**.
-- Boucle à pas fixe 60 FPS, input clavier et rendu 320x240 en place.
-- Vérification syntaxique des modules avec Node : OK.
-- `dev-M0-foundations` fusionnée dans `dev` puis `main`, tag `v0.0.1`,
-  branche supprimée.
+- M0 terminé : boucle 60 FPS, input, états titre/jeu/pause, tag `v0.0.1`.
+- M1 validé dans le navigateur : 7 salles, collisions AABB, caméra qui suit
+  le joueur, portes bidirectionnelles (vérifié : salle 0 -> salle 1
+  « GALERIE NORD »), **0 erreur console** après ajout d'un favicon inline.
+- Test logique Node : `M1 LOGIC OK | rooms=7 doors=ok collision=ok
+  transition=ok`.
+- `window.__game` est exposé avec `#debug` dans l'URL pour les tests.
 - Serveur local utilisé pour la vérification : `python -m http.server 8000`.
 
 ## 6. Commandes utiles
@@ -122,13 +125,15 @@ python -m http.server 8000      # puis http://localhost:8000
 - `python` 3.14.8 est disponible dans le PATH.
 - `gh` (GitHub CLI) n'est pas installé : créer le dépôt GitHub via le site web
   ou fournir un accès/token pour le créer via l'API.
+- `browse` 0.1.5 est installé et connecté au navigateur Edge (Chrome-family) ;
+  pilotage via `tools.browse.*`, avec `world: "main"` pour lire `window.__game`.
 
 ## 8. Prochaine action
 
-Commencer **M1 — Monde & déplacement** sur `dev-M1-world-movement` :
-tuiles 16 px, 6 à 8 salles, collisions AABB, caméra, portes et sprites
-pixel art procéduraux. Le squelette M0 fournit déjà la boucle, l'input et les
-états titre/jeu/pause : ne pas les réécrire, les étendre.
+Commencer **M2 — Combat & ennemis** sur `dev-M2-combat-enemies` : attaque
+à l'épée, points de vie, invulnérabilité, HUD cœurs, mort/restart, puis les
+4 archétypes crossover (Drone, Darter, Gunner, Tank) et leurs projectiles.
+Réutiliser `Player`, `GameMap` et la caméra sans les réécrire.
 
 ## 9. Points à confirmer avec l'utilisateur
 

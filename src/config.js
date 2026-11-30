@@ -3,7 +3,7 @@
 // en nearest-neighbor pour conserver un rendu pixel-art net.
 
 export const TITLE = "STARFALL : LES RUINES";
-export const VERSION = "v0.0.1";
+export const VERSION = "v0.1.0";
 
 export const VIRTUAL_W = 320;
 export const VIRTUAL_H = 240;
@@ -11,8 +11,16 @@ export const FPS = 60;
 export const STEP = 1 / FPS;
 export const TILE = 16;
 
-export const PLAYER_SIZE = 8;
+// Une salle fait 30x20 tuiles (480x320 px) : plus grande que l'écran,
+// ce qui permet d'exercer la caméra.
+export const ROOM_COLS = 30;
+export const ROOM_ROWS = 20;
+export const ROOM_W = ROOM_COLS * TILE;
+export const ROOM_H = ROOM_ROWS * TILE;
+
+export const PLAYER_SIZE = 10;
 export const PLAYER_SPEED = 90;
+export const DOOR_COOLDOWN = 0.35;
 
 export const COLORS = Object.freeze({
   background: "#05050c",
@@ -25,4 +33,19 @@ export const COLORS = Object.freeze({
   magenta: "#e048a8",
   red: "#dc3848",
   panel: "#080818",
+
+  // Ruines (M1)
+  floor: "#1c2030",
+  floorAlt: "#222638",
+  floorCrack: "#141724",
+  stone: "#3a4054",
+  stoneDark: "#282d3e",
+  stoneLight: "#4c546c",
+  moss: "#2f6b52",
+  door: "#c89a3c",
+  doorGlow: "#f2d47a",
+  shadow: "#0a0c14",
+  cloth: "#3f6fa8",
+  skin: "#e8b98c",
+  eye: "#101422",
 });

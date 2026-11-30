@@ -29,7 +29,7 @@
   - **Acceptation** : `python -m http.server 8000` → écran stable, 0 erreur
     console.
 
-- [ ] **M1 — Monde & déplacement** · `dev-M1-world-movement` · tag `v0.1.0`
+- [x] **M1 — Monde & déplacement** · `dev-M1-world-movement` · tag `v0.1.0`
   - Tuiles 16 px, 6–8 salles, collisions AABB, caméra, portes, sprites
     pixel art procéduraux.
   - **Acceptation** : traverser toutes les salles sans traverser les murs.

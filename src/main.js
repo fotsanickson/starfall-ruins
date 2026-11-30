@@ -1,5 +1,6 @@
 // Point d'entrée : boucle à pas fixe 60 FPS, rendu Canvas 320x240.
 // Aucun moteur ni dépendance externe.
+// Ajouter #debug à l'URL expose window.__game pour les tests headless.
 
 import { STEP } from "./config.js";
 import { Game } from "./game.js";
@@ -11,6 +12,8 @@ ctx.imageSmoothingEnabled = false;
 
 const input = new Input(window);
 const game = new Game(input);
+
+if (location.hash === "#debug") window.__game = game;
 
 let previous = performance.now();
 let accumulator = 0;

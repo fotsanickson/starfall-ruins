@@ -1,25 +1,28 @@
 // Machine à états du jeu : title -> playing <-> paused.
-// Le contenu de "playing" reste un aperçu M0 : cartes, combat et boss
-// arrivent respectivement en M1, M2 et M4.
+// M1 ajoute les salles, les collisions, la caméra et les portes.
+// Le combat (M2) et le boss (M4) viendront ensuite.
 
 import {
-  COLORS, PLAYER_SIZE, PLAYER_SPEED, TILE, TITLE, VIRTUAL_H, VIRTUAL_W, VERSION,
+  COLORS, DOOR_COOLDOWN, TITLE, VIRTUAL_H, VIRTUAL_W, VERSION,
 } from "./config.js";
+import { Player } from "./entities.js";
+import { drawRoom, GameMap, OPPOSITE } from "./map.js";
 import { clear, grid, panel, rect, text } from "./render.js";
-
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(max, value));
-}
 
 export class Game {
   constructor(input) {
     this.input = input;
     this.state = "title";
     this.time = 0;
-    this.player = {
-      x: VIRTUAL_W / 2 - PLAYER_SIZE / 2,
-      y: VIRTUAL_H / 2 - PLAYER_SIZE / 2,
-    };
+    this.transitionLock = 0;
+
+    this.map = new GameMap();
+    this.player = new Player(
+      this.map.room.width / 2,
+      this.map.room.height / 2
+    );
+    this.camera = { x: 0, y: 0 };
+    this._updateCamera();
   }
 
   update(dt) {
@@ -39,18 +42,22 @@ export class Game {
       return;
     }
 
-    // État "playing" : simple aperçu de déplacement, sans collision pour l'instant.
+    if (this.transitionLock > 0) this.transitionLock -= dt;
+
     const axis = this.input.axis();
-    this.player.x = clamp(
-      this.player.x + axis.x * PLAYER_SPEED * dt,
-      0,
-      VIRTUAL_W - PLAYER_SIZE,
-    );
-    this.player.y = clamp(
-      this.player.y + axis.y * PLAYER_SPEED * dt,
-      8,
-      VIRTUAL_H - PLAYER_SIZE,
-    );
+    this.player.update(dt, axis, this.map);
+
+    const side = this.map.doorAt(this.player.centerX, this.player.centerY);
+    if (side && this.transitionLock <= 0) {
+      const target = this.map.room.links[side];
+      if (target !== undefined) {
+        const spawn = this.map.goTo(target, OPPOSITE[side]);
+        this.player.setCenter(spawn.x, spawn.y);
+        this.transitionLock = DOOR_COOLDOWN;
+      }
+    }
+
+    this._updateCamera();
 
     if (this.input.wasPressed("Escape")) this.state = "paused";
   }
@@ -63,62 +70,50 @@ export class Game {
       return;
     }
 
-    this._drawWorld(ctx);
+    drawRoom(ctx, this.map.room, this.camera);
+    this.player.draw(ctx, this.camera);
     this._drawHud(ctx);
 
     if (this.state === "paused") this._drawPause(ctx);
   }
 
+  _updateCamera() {
+    const maxX = Math.max(0, this.map.room.width - VIRTUAL_W);
+    const maxY = Math.max(0, this.map.room.height - VIRTUAL_H);
+    this.camera.x = Math.max(0, Math.min(maxX, Math.round(this.player.centerX - VIRTUAL_W / 2)));
+    this.camera.y = Math.max(0, Math.min(maxY, Math.round(this.player.centerY - VIRTUAL_H / 2)));
+  }
+
   _drawTitle(ctx) {
-    grid(ctx, TILE);
-    text(ctx, TITLE, VIRTUAL_W / 2, 92, {
+    grid(ctx, 16);
+    text(ctx, TITLE, VIRTUAL_W / 2, 84, {
       size: 12, color: COLORS.cyan, align: "center",
     });
-    text(ctx, "CROSSOVER AVEC STARFALL", VIRTUAL_W / 2, 110, {
+    text(ctx, "CROSSOVER AVEC STARFALL", VIRTUAL_W / 2, 102, {
       size: 6, color: COLORS.magenta, align: "center",
     });
-    text(ctx, VERSION + " — FONDATIONS", VIRTUAL_W / 2, 122, {
+    text(ctx, VERSION + " — LES RUINES", VIRTUAL_W / 2, 114, {
       size: 6, color: COLORS.grey, align: "center",
     });
 
     const blink = 0.55 + 0.45 * Math.sin(this.time * 4);
-    text(ctx, "ENTREE / ESPACE : DEMARRER", VIRTUAL_W / 2, 158, {
+    text(ctx, "ENTREE / ESPACE : DEMARRER", VIRTUAL_W / 2, 150, {
       size: 7, color: COLORS.gold, align: "center", alpha: blink,
     });
-    text(ctx, "Fleches / WASD : deplacer   |   Echap : pause", VIRTUAL_W / 2, 188, {
+    text(ctx, "Fleches / WASD : deplacer   |   Echap : pause", VIRTUAL_W / 2, 180, {
       size: 5, color: COLORS.grey, align: "center",
     });
   }
 
-  _drawWorld(ctx) {
-    grid(ctx, TILE);
-    rect(ctx, 0, 0, VIRTUAL_W, 8, COLORS.deep);
-
-    // Aperçu du héros : un simple carré en attendant les sprites M1.
-    rect(
-      ctx,
-      this.player.x,
-      this.player.y,
-      PLAYER_SIZE,
-      PLAYER_SIZE,
-      COLORS.cyan,
-    );
-    rect(
-      ctx,
-      this.player.x + 2,
-      this.player.y + 2,
-      PLAYER_SIZE - 4,
-      PLAYER_SIZE - 4,
-      COLORS.white,
-    );
-  }
-
   _drawHud(ctx) {
-    text(ctx, "M0 — FONDATIONS", 6, 4, { size: 6, color: COLORS.grey });
-    text(ctx, "APERCU", VIRTUAL_W - 6, 4, {
+    panel(ctx, 0, 0, VIRTUAL_W, 12, COLORS.panel, COLORS.stone);
+    text(ctx, this.map.room.name, 5, 6, { size: 6, color: COLORS.cyan });
+    text(ctx, `SALLE ${this.map.current + 1}/7`, VIRTUAL_W - 5, 6, {
       size: 6, color: COLORS.grey, align: "right",
     });
-    text(ctx, "Echap : pause", VIRTUAL_W / 2, VIRTUAL_H - 8, {
+
+    panel(ctx, 4, VIRTUAL_H - 14, VIRTUAL_W - 8, 10, COLORS.panel, COLORS.stoneDark);
+    text(ctx, "Fleches/WASD : deplacer   Echap : pause", VIRTUAL_W / 2, VIRTUAL_H - 9, {
       size: 5, color: COLORS.grey, align: "center",
     });
   }
