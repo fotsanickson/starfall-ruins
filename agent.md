@@ -48,18 +48,18 @@ starfall-ruins/
 ```text
 main  (stable, toujours jouable)
   └── dev  (intégration)
-        ├── dev/M0-foundations
-        ├── dev/M1-world-movement
-        ├── dev/M2-combat-enemies
-        ├── dev/M3-items-progression
-        ├── dev/M4-boss-loop
-        └── dev/M5-polish-tests
+        ├── dev-M0-foundations
+        ├── dev-M1-world-movement
+        ├── dev-M2-combat-enemies
+        ├── dev-M3-items-progression
+        ├── dev-M4-boss-loop
+        └── dev-M5-polish-tests
 ```
 
 - Les six branches de milestone existent déjà, créées depuis `dev` sur le
-  commit initial. Travailler sur `dev/Mx-...`, jamais directement sur `main`.
+  commit initial. Travailler sur `dev-Mx-...`, jamais directement sur `main`.
 - Commits préfixés `feat(Mx):`, `fix(Mx):`, `docs(Mx):`.
-- Fin de milestone : merge `dev/Mx` → `dev` → `main`, tag annoté `v0.x.0` sur
+- Fin de milestone : merge `dev-Mx` → `dev` → `main`, tag annoté `v0.x.0` sur
   `main`, suppression de la branche de milestone, mise à jour de ce fichier.
 - Remote `origin` : `https://github.com/fotsanickson/starfall-ruins.git`
   (préconfiguré, **dépôt GitHub pas encore créé** — le créer avant le premier
@@ -69,12 +69,12 @@ main  (stable, toujours jouable)
 
 | Milestone | Branche | Tag | État |
 | --- | --- | --- | --- |
-| M0 — Fondations | `dev/M0-foundations` | `v0.0.1` | [ ] à faire |
-| M1 — Monde & déplacement | `dev/M1-world-movement` | `v0.1.0` | [ ] à faire |
-| M2 — Combat & ennemis | `dev/M2-combat-enemies` | `v0.2.0` | [ ] à faire |
-| M3 — Items & progression | `dev/M3-items-progression` | `v0.3.0` | [ ] à faire |
-| M4 — Boss & boucle complète | `dev/M4-boss-loop` | `v0.4.0` | [ ] à faire |
-| M5 — Finition & tests | `dev/M5-polish-tests` | `v0.5.0` | [ ] à faire |
+| M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [ ] à faire |
+| M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [ ] à faire |
+| M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [ ] à faire |
+| M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [ ] à faire |
+| M4 — Boss & boucle complète | `dev-M4-boss-loop` | `v0.4.0` | [ ] à faire |
+| M5 — Finition & tests | `dev-M5-polish-tests` | `v0.5.0` | [ ] à faire |
 
 ## 6. Commandes utiles
 
@@ -88,7 +88,7 @@ $node = 'C:\Program Files\nodejs\node.exe'
 python -m http.server 8000      # puis http://localhost:8000
 
 # Git (le partage UNC exige safe.directory)
-& $git -c safe.directory='*' switch -c dev/M1-world-movement dev
+& $git -c safe.directory='*' switch -c dev-M1-world-movement dev
 & $git -c safe.directory='*' add .
 & $git -c safe.directory='*' commit -m "feat(M1): ..."
 & $git -c safe.directory='*' tag -a v0.1.0 -m "M1"
@@ -110,7 +110,7 @@ python -m http.server 8000      # puis http://localhost:8000
 
 ## 8. Prochaine action
 
-Commencer **M0** sur `dev/M0-foundations` : remplacer le squelette de
+Commencer **M0** sur `dev-M0-foundations` : remplacer le squelette de
 `src/main.js` par la vraie boucle de jeu (input, états titre/jeu/pause, rendu
 320x240), vérifier l'absence d'erreur console, puis merger dans `dev` et taguer
 `v0.0.1`.
