@@ -7,8 +7,11 @@ Dreadnought sont réinterprétés dans un décor de ruines fantasy.
 
 Tous les visuels sont générés en code : aucun asset externe.
 
-**Statut** : M3 terminé (`v0.3.0`) — voir [ROADMAP.md](ROADMAP.md) et
-[agent.md](agent.md).
+**Statut** : M3 + finitions d'interface (`v0.3.1`) — voir
+[ROADMAP.md](ROADMAP.md) et [agent.md](agent.md).
+
+Le jeu est présenté dans un cadre type borne et affiché en **640×480**
+(2× la résolution logique 320×240) pour des pixels deux fois plus fins.
 
 ## Lancer le jeu
 
@@ -39,7 +42,7 @@ longue et 2 dégâts), la **bombe** (ouvre les murs fissurés) et la **clé**
 ## Structure
 
 ```text
-index.html      page Canvas 320x240 mise à l'échelle
+index.html      cadre HTML-CSS, Canvas 320x240 affiché en 640x480
 src/            boucle de jeu, rendu, cartes, entités, boss
 tests/          tests de fumée headless (à partir de M5)
 ROADMAP.md      milestones, branches et critères d'acceptation

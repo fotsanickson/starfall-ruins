@@ -36,12 +36,12 @@ starfall-ruins/
   README.md
   ROADMAP.md
   agent.md           <- ce fichier
-  index.html         <- Canvas 320x240, charge src/main.js en module
+  index.html         <- cadre type borne, Canvas 320x240 affiché en 640x480
   package.json       <- type: module (aucune dépendance)
   src/
     config.js        <- constantes, résolution, palette
     input.js         <- clavier : état maintenu / appuyé une fois, axis()
-    render.js        <- primitives Canvas (clear, rect, text, panel, grid)
+    render.js        <- primitives Canvas (rect, poly, line, circle, ellipse, text)
     map.js           <- 7 salles, collisions, portes, coffres, murs fissurés
     entities.js      <- joueur (épée/PV), 4 ennemis, projectiles
     game.js          <- états title/playing/paused/inventory/gameover, reliques
@@ -102,6 +102,11 @@ main  (stable, toujours jouable)
 - Correctif input majeur : `Input.consume()` et `endFrame()` ne nettoient que
   les appuis traités — une touche arrivée après la dernière update n'est plus
   perdue, et un appui n'est plus traité deux fois dans la même frame.
+- Interface retravaillée (`dev-ui-polish`, `v0.3.1`) : sprites et ennemis à
+  silhouettes (contours, ombres, plaques), tuiles texturées, coffres en 3D,
+  cadre HTML-CSS et scaling **2×** (640×480) au lieu de 3×. Vérifié dans le
+  navigateur : 315 couleurs distinctes, 71 819 pixels non vides, 0 erreur
+  console. Les tests logiques M2/M3 restent verts.
 - `window.__game` est exposé avec `#debug` dans l'URL pour les tests.
 - Serveur local utilisé pour la vérification : `python -m http.server 8000`.
 
@@ -150,8 +155,8 @@ attaques télégraphiées, écran de victoire et reset de run. Réutiliser
 
 - ✅ Dépôt GitHub créé et poussé (demande réglée le 30/11/2026).
 - ✅ Reliques M3 retenues telles quelles (demande réglée).
-- Retour utilisateur (30/11/2026) : l'interface est jugée « trop carrée » —
-  proposer une amélioration du rendu/scaling **avant** toute modification.
+- ✅ Interface « trop carrée » corrigée en `v0.3.1` (choix retenu : sprites
+  détaillés + UI soignée, scaling 2×).
 - Retour utilisateur (30/11/2026) : repasser en **mode confirmation avant
   action** après M3 (ne pas enchaîner M4/M5 automatiquement).
 - Ajouts ultérieurs possibles : audio WebAudio minimal, filtre CRT, sauvegarde

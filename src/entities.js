@@ -2,7 +2,7 @@
 // Les Aurent repris en M4 pour le boss.
 
 import { COLORS, PLAYER_SIZE, PLAYER_SPEED } from "./config.js";
-import { rect } from "./render.js";
+import { circle, ellipse, line, poly, rect } from "./render.js";
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -122,23 +122,40 @@ export class Player {
     const x = Math.round(this.x - camera.x);
     const y = Math.round(this.y - camera.y);
 
-    rect(ctx, x + 1, y + this.height - 2, this.width - 2, 2, COLORS.shadow);
-    rect(ctx, x + 1, y + 3, this.width - 2, this.height - 4, COLORS.cloth);
-    rect(ctx, x + 2, y, this.width - 4, 5, COLORS.skin);
-    rect(ctx, x + 2, y + 1, 1, 1, COLORS.eye);
-    rect(ctx, x + this.width - 3, y + 1, 1, 1, COLORS.eye);
-    rect(ctx, x + 1, y + 3, this.width - 2, 1, COLORS.gold);
+    // Ombre portée au sol.
+    ellipse(ctx, x + 5, y + 10, 6, 2, COLORS.shadow);
 
-    if (this.facing === "up") rect(ctx, x + 4, y - 1, 2, 1, COLORS.cyan);
-    if (this.facing === "down") rect(ctx, x + 4, y + this.height, 2, 1, COLORS.cyan);
-    if (this.facing === "left") rect(ctx, x - 1, y + 4, 1, 2, COLORS.cyan);
-    if (this.facing === "right") rect(ctx, x + this.width, y + 4, 1, 2, COLORS.cyan);
+    // Manteau trapézoïdal avec contour sombre et pli latéral.
+    poly(ctx, [[x, y + 4], [x + 10, y + 4], [x + 11, y + 10], [x - 1, y + 10]], COLORS.shadow);
+    poly(ctx, [[x + 1, y + 4], [x + 9, y + 4], [x + 10, y + 9], [x, y + 9]], COLORS.cloth);
+    poly(ctx, [[x + 2, y + 5], [x + 5, y + 4], [x + 4, y + 9], [x + 1, y + 9]], COLORS.deep);
+    rect(ctx, x + 1, y + 7, 8, 1, COLORS.gold);
+    rect(ctx, x + 4, y + 7, 2, 1, COLORS.doorGlow);
+    rect(ctx, x + 1, y + 9, 3, 1, COLORS.stoneDark);
+    rect(ctx, x + 6, y + 9, 3, 1, COLORS.stoneDark);
+
+    // Tête : contour, visage, casque d'or et yeux.
+    rect(ctx, x + 1, y, 8, 6, COLORS.shadow);
+    rect(ctx, x + 2, y + 1, 6, 4, COLORS.skin);
+    rect(ctx, x + 2, y, 6, 2, COLORS.gold);
+    rect(ctx, x + 2, y + 2, 1, 1, COLORS.doorGlow);
+    rect(ctx, x + 3, y + 3, 1, 1, COLORS.eye);
+    rect(ctx, x + 6, y + 3, 1, 1, COLORS.eye);
+    rect(ctx, x + 4, y + 5, 2, 1, COLORS.stoneDark);
+
+    // Petite flèche de direction.
+    if (this.facing === "up") poly(ctx, [[x + 3, y + 1], [x + 7, y + 1], [x + 5, y - 2]], COLORS.cyan);
+    if (this.facing === "down") poly(ctx, [[x + 3, y + 9], [x + 7, y + 9], [x + 5, y + 12]], COLORS.cyan);
+    if (this.facing === "left") poly(ctx, [[x + 1, y + 3], [x + 1, y + 7], [x - 2, y + 5]], COLORS.cyan);
+    if (this.facing === "right") poly(ctx, [[x + 9, y + 3], [x + 9, y + 7], [x + 12, y + 5]], COLORS.cyan);
 
     if (this.attackTimer > 0) {
       const blade = this.attackBox();
-      rect(ctx, blade.x - camera.x, blade.y - camera.y, blade.w, blade.h, COLORS.sword);
-      rect(ctx, blade.x - camera.x + 2, blade.y - camera.y + 2,
-        Math.max(2, blade.w - 4), Math.max(2, blade.h - 4), COLORS.doorGlow);
+      const bx = blade.x - camera.x;
+      const by = blade.y - camera.y;
+      rect(ctx, bx - 1, by - 1, blade.w + 2, blade.h + 2, COLORS.shadow);
+      rect(ctx, bx, by, blade.w, blade.h, COLORS.sword);
+      rect(ctx, bx + 2, by + 2, Math.max(2, blade.w - 4), Math.max(2, blade.h - 4), COLORS.doorGlow);
     }
   }
 }
@@ -270,24 +287,43 @@ export class Enemy {
     const x = Math.round(this.x - camera.x);
     const y = Math.round(this.y - camera.y);
     const color = this.hitFlash > 0 ? COLORS.white : this.color;
-
-    rect(ctx, x, y, this.width, this.height, color);
+    const w = this.width;
+    const h = this.height;
 
     if (this.kind === "drone") {
-      rect(ctx, x - 2, y + 3, 2, 4, color);
-      rect(ctx, x + this.width, y + 3, 2, 4, color);
-      rect(ctx, x + 2, y + 4, 6, 2, COLORS.background);
+      // Ailes triangulaires et corps arrondi.
+      poly(ctx, [[x + 1, y + h / 2], [x - 3, y + 1], [x - 3, y + h - 1]], color);
+      poly(ctx, [[x + w - 1, y + h / 2], [x + w + 3, y + 1], [x + w + 3, y + h - 1]], color);
+      ellipse(ctx, x + w / 2, y + h / 2, 5, 4, color);
+      rect(ctx, x + 1, y + 4, w - 2, 2, COLORS.background);
+      rect(ctx, x + 4, y + 4, 2, 2, COLORS.red);
     } else if (this.kind === "darter") {
-      rect(ctx, x + this.width - 3, y + 2, 3, 4, COLORS.white);
-      rect(ctx, x + 2, y + 3, 2, 2, COLORS.background);
+      // Silhouette en flèche.
+      poly(ctx, [[x + w, y + h / 2], [x + 2, y], [x, y + h / 2], [x + 2, y + h]], color);
+      line(ctx, x, y + h / 2, x - 3, y + h / 2, color, 1);
+      rect(ctx, x + w - 3, y + h / 2 - 1, 3, 2, COLORS.white);
+      rect(ctx, x + 3, y + h / 2 - 1, 2, 2, COLORS.background);
     } else if (this.kind === "gunner") {
-      rect(ctx, x + this.width - 3, y + 4, 4, 2, COLORS.white);
-      rect(ctx, x + 2, y + 2, 3, 3, COLORS.background);
+      // Tourelle arrondie avec canon et pattes.
+      ellipse(ctx, x + w / 2, y + h / 2, 4, 4, color);
+      rect(ctx, x + w - 2, y + h / 2 - 1, 5, 2, COLORS.white);
+      rect(ctx, x + 1, y + 1, 3, 3, COLORS.background);
+      rect(ctx, x + 1, y + 8, 2, 2, color);
+      rect(ctx, x + 6, y + 8, 2, 2, color);
+      rect(ctx, x + 4, y + h / 2 - 1, 2, 2, COLORS.red);
     } else {
-      rect(ctx, x + 2, y + 2, this.width - 4, 2, COLORS.stoneLight);
-      rect(ctx, x + 2, y + this.height - 4, this.width - 4, 2, COLORS.stoneDark);
+      // Golem blindé : plaques, rivets et yeux rouges.
+      poly(ctx, [
+        [x + 2, y], [x + w - 2, y], [x + w, y + 4],
+        [x + w - 2, y + h], [x + 2, y + h], [x, y + 4],
+      ], color);
+      rect(ctx, x + 2, y + 2, w - 4, 2, COLORS.stoneLight);
+      rect(ctx, x + 2, y + h - 4, w - 4, 2, COLORS.stoneDark);
       rect(ctx, x + 3, y + 5, 2, 2, COLORS.red);
-      rect(ctx, x + this.width - 5, y + 5, 2, 2, COLORS.red);
+      rect(ctx, x + w - 5, y + 5, 2, 2, COLORS.red);
+      rect(ctx, x + 6, y + 5, 2, 2, COLORS.white);
+      rect(ctx, x + 1, y + 3, 1, 1, COLORS.doorGlow);
+      rect(ctx, x + w - 2, y + 3, 1, 1, COLORS.doorGlow);
     }
   }
 }
@@ -317,7 +353,10 @@ export class Bullet {
   }
 
   draw(ctx, camera) {
-    rect(ctx, this.x - camera.x - 2, this.y - camera.y - 2, 4, 4, COLORS.bullet);
-    rect(ctx, this.x - camera.x - 1, this.y - camera.y - 1, 2, 2, COLORS.white);
+    const bx = this.x - camera.x;
+    const by = this.y - camera.y;
+    line(ctx, bx - this.vx * 0.03, by - this.vy * 0.03, bx, by, COLORS.bullet, 2);
+    circle(ctx, bx, by, 3, COLORS.bullet);
+    circle(ctx, bx, by, 1, COLORS.white);
   }
 }

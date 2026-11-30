@@ -3,7 +3,7 @@
 // en nearest-neighbor pour conserver un rendu pixel-art net.
 
 export const TITLE = "STARFALL : LES RUINES";
-export const VERSION = "v0.3.0";
+export const VERSION = "v0.3.1";
 
 export const VIRTUAL_W = 320;
 export const VIRTUAL_H = 240;

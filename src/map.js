@@ -6,7 +6,7 @@
 import {
   COLORS, ROOM_COLS, ROOM_H, ROOM_ROWS, ROOM_W, TILE, VIRTUAL_H, VIRTUAL_W,
 } from "./config.js";
-import { rect } from "./render.js";
+import { ellipse, line, poly, rect } from "./render.js";
 
 export const TILE_FLOOR = 0;
 export const TILE_WALL = 1;
@@ -298,33 +298,49 @@ export function drawRoom(ctx, room, camera, time = 0) {
 
       if (tile === TILE_WALL) {
         rect(ctx, px, py, TILE, TILE, COLORS.stoneDark);
-        rect(ctx, px, py, TILE, 3, COLORS.stoneLight);
-        rect(ctx, px + (ty % 2 === 0 ? 4 : 11), py + 3, 1, TILE - 3, COLORS.stone);
-        rect(ctx, px, py + 9, TILE, 1, COLORS.stone);
+        // Joints de briques décalés d'une rangée sur l'autre.
+        rect(ctx, px, py, TILE, 1, COLORS.stoneLight);
+        rect(ctx, px, py + 8, TILE, 1, COLORS.stone);
+        const offset = ty % 2 === 0 ? 4 : 11;
+        rect(ctx, px + offset, py + 1, 1, 7, COLORS.stone);
+        rect(ctx, px + ((offset + 8) % TILE), py + 9, 1, 7, COLORS.stone);
+        rect(ctx, px + 1, py + 1, 3, 1, COLORS.stoneLight);
+        rect(ctx, px + offset + 1, py + 9, 3, 1, COLORS.stoneLight);
       } else if (tile === TILE_CRACKED) {
         rect(ctx, px, py, TILE, TILE, COLORS.crackedDark);
         rect(ctx, px + 1, py + 1, TILE - 2, TILE - 2, COLORS.cracked);
-        rect(ctx, px + 3, py + 2, 1, 6, COLORS.crackedDark);
-        rect(ctx, px + 4, py + 7, 5, 1, COLORS.crackedDark);
-        rect(ctx, px + 9, py + 8, 1, 5, COLORS.crackedDark);
-        rect(ctx, px + 6, py + 12, 4, 1, COLORS.crackedDark);
-      } else if (tile === TILE_LOCKED_DOOR) {
-        rect(ctx, px, py, TILE, TILE, COLORS.lockedGlow);
-        rect(ctx, px + 2, py + 2, TILE - 4, TILE - 2, COLORS.locked);
-        rect(ctx, px + 6, py + 7, 4, 4, COLORS.keyRelic);
-        rect(ctx, px + 7, py + 5, 2, 3, COLORS.keyRelic);
-      } else if (tile === TILE_DOOR) {
-        rect(ctx, px, py, TILE, TILE, COLORS.doorGlow);
-        rect(ctx, px + 2, py + 2, TILE - 4, TILE - 2, COLORS.door);
-        rect(ctx, px + 5, py + 5, TILE - 10, TILE - 5, COLORS.background);
+        line(ctx, px + 2, py + 2, px + 7, py + 8, COLORS.crackedDark);
+        line(ctx, px + 7, py + 8, px + 5, py + 14, COLORS.crackedDark);
+        line(ctx, px + 7, py + 8, px + 13, py + 6, COLORS.crackedDark);
+        line(ctx, px + 11, py + 12, px + 14, py + 14, COLORS.crackedDark);
+      } else if (tile === TILE_LOCKED_DOOR || tile === TILE_DOOR) {
+        const locked = tile === TILE_LOCKED_DOOR;
+        const glow = locked ? COLORS.lockedGlow : COLORS.doorGlow;
+        const body = locked ? COLORS.locked : COLORS.door;
+        rect(ctx, px, py, TILE, TILE, glow);
+        poly(ctx, [
+          [px + 3, py + TILE], [px + 3, py + 6], [px + 8, py + 2],
+          [px + 13, py + 6], [px + 13, py + TILE],
+        ], body);
+        rect(ctx, px + 5, py + 8, 6, 8, COLORS.background);
+        line(ctx, px + 8, py + 8, px + 8, py + 15, glow);
+        if (locked) {
+          rect(ctx, px + 7, py + 10, 2, 2, COLORS.keyRelic);
+          rect(ctx, px + 7, py + 12, 2, 1, COLORS.keyRelic);
+        }
       } else {
         const shade = (tx + ty) % 2 === 0 ? COLORS.floor : COLORS.floorAlt;
         rect(ctx, px, py, TILE, TILE, shade);
+        rect(ctx, px, py, TILE, 1, COLORS.floorCrack);
+        rect(ctx, px, py, 1, TILE, COLORS.floorCrack);
+        rect(ctx, px + 14, py + 2, 1, 1, COLORS.stoneDark);
         if ((tx * 7 + ty * 13) % 11 === 0) {
-          rect(ctx, px + 3, py + 4, 4, 1, COLORS.floorCrack);
+          line(ctx, px + 3, py + 4, px + 7, py + 5, COLORS.floorCrack);
+          line(ctx, px + 7, py + 5, px + 6, py + 9, COLORS.floorCrack);
         }
         if ((tx * 3 + ty * 5) % 17 === 0) {
           rect(ctx, px + 11, py + 10, 3, 2, COLORS.moss);
+          rect(ctx, px + 12, py + 8, 1, 2, COLORS.moss);
         }
       }
     }
@@ -333,15 +349,19 @@ export function drawRoom(ctx, room, camera, time = 0) {
   for (const chest of room.chests) {
     const x = Math.round((chest.tx + 0.12) * TILE - camera.x);
     const y = Math.round((chest.ty + 0.3) * TILE - camera.y + Math.sin(time * 2) * 0.5);
+    ellipse(ctx, x + 6, y + 11, 7, 2, COLORS.shadow);
     if (chest.opened) {
-      rect(ctx, x, y + 4, 12, 6, COLORS.chestOpen);
-      rect(ctx, x - 1, y + 1, 14, 3, COLORS.chest);
-      rect(ctx, x + 5, y + 6, 2, 2, COLORS.chestTrim);
+      poly(ctx, [[x - 1, y + 1], [x + 13, y + 1], [x + 11, y + 5], [x + 1, y + 5]], COLORS.chest);
+      rect(ctx, x, y + 5, 12, 6, COLORS.chestOpen);
+      rect(ctx, x + 5, y + 7, 2, 2, COLORS.chestTrim);
+      rect(ctx, x + 1, y + 10, 10, 1, COLORS.shadow);
     } else {
-      rect(ctx, x, y + 3, 12, 7, COLORS.chest);
-      rect(ctx, x, y + 2, 12, 3, COLORS.chestTrim);
-      rect(ctx, x + 5, y + 5, 2, 3, COLORS.lockedGlow);
-      rect(ctx, x + 1, y + 9, 10, 1, COLORS.chestOpen);
+      poly(ctx, [[x, y + 5], [x + 2, y + 1], [x + 10, y + 1], [x + 12, y + 5]], COLORS.chestTrim);
+      rect(ctx, x, y + 5, 12, 6, COLORS.chest);
+      rect(ctx, x + 1, y + 6, 10, 1, COLORS.chestTrim);
+      rect(ctx, x + 5, y + 6, 2, 4, COLORS.lockedGlow);
+      rect(ctx, x + 4, y + 6, 4, 1, COLORS.doorGlow);
+      rect(ctx, x + 1, y + 10, 10, 1, COLORS.chestOpen);
     }
   }
 }
