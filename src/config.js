@@ -48,4 +48,14 @@ export const COLORS = Object.freeze({
   cloth: "#3f6fa8",
   skin: "#e8b98c",
   eye: "#101422",
+
+  // Combat (M2)
+  enemyDrone: "#96e8e8",
+  enemyDarter: "#f2d47a",
+  enemyGunner: "#e048a8",
+  enemyTank: "#8a94b8",
+  bullet: "#ff8c6b",
+  heart: "#e0485c",
+  heartEmpty: "#40202c",
+  sword: "#f4f6ff",
 });

@@ -43,10 +43,11 @@ starfall-ruins/
     input.js         <- clavier : état maintenu / appuyé une fois, axis()
     render.js        <- primitives Canvas (clear, rect, text, panel, grid)
     map.js           <- 7 salles 30x20 tuiles, collisions, portes, rendu
-    entities.js      <- joueur, déplacement AABB, sprite procédural
+    entities.js      <- joueur (épée/PV), 4 ennemis, projectiles
     game.js          <- machine à états title / playing / paused, caméra
     main.js          <- boucle à pas fixe 60 FPS, hook #debug
   tests/
+    logic-m2.mjs     <- vérifications headless du combat
     .gitkeep         <- smoke test prévu en M5
 ```
 
@@ -57,7 +58,7 @@ main  (stable, toujours jouable)
   └── dev  (intégration)
         ├── dev-M0-foundations  (fusionnée et supprimée)
         ├── dev-M1-world-movement  (fusionnée et supprimée)
-        ├── dev-M2-combat-enemies
+        ├── dev-M2-combat-enemies  (fusionnée et supprimée)
         ├── dev-M3-items-progression
         ├── dev-M4-boss-loop
         └── dev-M5-polish-tests
@@ -78,19 +79,21 @@ main  (stable, toujours jouable)
 | --- | --- | --- | --- |
 | M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [x] terminé |
 | M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [x] terminé |
-| M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [ ] à faire |
+| M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [x] terminé |
 | M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [ ] à faire |
 | M4 — Boss & boucle complète | `dev-M4-boss-loop` | `v0.4.0` | [ ] à faire |
 | M5 — Finition & tests | `dev-M5-polish-tests` | `v0.5.0` | [ ] à faire |
 
 ## 5.1 État courant (30/11/2026)
 
-- M0 terminé : boucle 60 FPS, input, états titre/jeu/pause, tag `v0.0.1`.
-- M1 validé dans le navigateur : 7 salles, collisions AABB, caméra qui suit
-  le joueur, portes bidirectionnelles (vérifié : salle 0 -> salle 1
-  « GALERIE NORD »), **0 erreur console** après ajout d'un favicon inline.
-- Test logique Node : `M1 LOGIC OK | rooms=7 doors=ok collision=ok
-  transition=ok`.
+- M0 : boucle 60 FPS, input, états titre/jeu/pause, tag `v0.0.1`.
+- M1 : 7 salles, collisions AABB, caméra, portes bidirectionnelles,
+  tag `v0.1.0`.
+- M2 validé : épée, 3 PV, invulnérabilité, HUD cœurs, mort/restart,
+  Drone/Darter/Gunner/Tank, projectiles, portes verrouillées pendant le
+  combat, **0 erreur console** dans le navigateur.
+- Test logique Node : `M2 LOGIC OK | sword=ok invuln=ok bullets=ok doors=ok
+  gameover=ok` (`tests/logic-m2.mjs`).
 - `window.__game` est exposé avec `#debug` dans l'URL pour les tests.
 - Serveur local utilisé pour la vérification : `python -m http.server 8000`.
 
@@ -130,10 +133,10 @@ python -m http.server 8000      # puis http://localhost:8000
 
 ## 8. Prochaine action
 
-Commencer **M2 — Combat & ennemis** sur `dev-M2-combat-enemies` : attaque
-à l'épée, points de vie, invulnérabilité, HUD cœurs, mort/restart, puis les
-4 archétypes crossover (Drone, Darter, Gunner, Tank) et leurs projectiles.
-Réutiliser `Player`, `GameMap` et la caméra sans les réécrire.
+Commencer **M3 — Items & progression** sur `dev-M3-items-progression` :
+coffres, inventaire (touche `I`), reliques lame / bombe / clé, porte
+verrouillée ouvrable uniquement avec la clé. Réutiliser `Player`, `GameMap`,
+les ennemis et la caméra sans les réécrire.
 
 ## 9. Points à confirmer avec l'utilisateur
 

@@ -108,12 +108,40 @@ export class GameMap {
       }
     }
 
+    // Apparitions d'ennemis, déterministes et éloignées du centre.
+    const pool = index === 0
+      ? ["drone", "drone"]
+      : index < 3
+        ? ["drone", "darter", "gunner"]
+        : ["drone", "darter", "gunner", "tank"];
+    const count = 2 + Math.min(3, index);
+    const spawns = [];
+    for (let i = 0; i < count; i += 1) {
+      for (let attempt = 0; attempt < 60; attempt += 1) {
+        const tx = 2 + Math.floor(rand() * (ROOM_COLS - 4));
+        const ty = 2 + Math.floor(rand() * (ROOM_ROWS - 4));
+        const farFromCenter = Math.hypot(tx - ROOM_COLS / 2, ty - ROOM_ROWS / 2) > 4;
+        const farFromDoors = Object.values(doors).every(
+          (door) => Math.hypot(tx - door.x, ty - door.y) > 2
+        );
+        if (grid[ty][tx] === TILE_FLOOR && farFromCenter && farFromDoors) {
+          spawns.push({
+            kind: pool[i % pool.length],
+            x: (tx + 0.5) * TILE,
+            y: (ty + 0.5) * TILE,
+          });
+          break;
+        }
+      }
+    }
+
     return {
       index,
       name: ROOM_NAMES[index],
       grid,
       doors,
       links,
+      spawns,
       width: ROOM_W,
       height: ROOM_H,
     };

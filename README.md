@@ -7,7 +7,7 @@ Dreadnought sont réinterprétés dans un décor de ruines fantasy.
 
 Tous les visuels sont générés en code : aucun asset externe.
 
-**Statut** : M1 terminé (`v0.1.0`) — voir [ROADMAP.md](ROADMAP.md) et
+**Statut** : M2 terminé (`v0.2.0`) — voir [ROADMAP.md](ROADMAP.md) et
 [agent.md](agent.md).
 
 ## Lancer le jeu

@@ -34,7 +34,7 @@
     pixel art procéduraux.
   - **Acceptation** : traverser toutes les salles sans traverser les murs.
 
-- [ ] **M2 — Combat & ennemis** · `dev-M2-combat-enemies` · tag `v0.2.0`
+- [x] **M2 — Combat & ennemis** · `dev-M2-combat-enemies` · tag `v0.2.0`
   - Épée, PV, invulnérabilité, 4 archétypes crossover, projectiles, HUD
     cœurs, mort / restart.
   - **Acceptation** : battre les 4 types d'ennemis, game over fonctionnel.
