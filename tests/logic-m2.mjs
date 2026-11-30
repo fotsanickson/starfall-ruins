@@ -9,6 +9,7 @@ function makeInput() {
     pressed: new Set(),
     isDown() { return false; },
     wasPressed(code) { return this.pressed.has(code); },
+    consume(code) { this.pressed.delete(code); },
     axis() { return { x: 0, y: 0 }; },
   };
 }

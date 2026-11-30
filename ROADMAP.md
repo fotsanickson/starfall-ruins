@@ -39,7 +39,7 @@
     cœurs, mort / restart.
   - **Acceptation** : battre les 4 types d'ennemis, game over fonctionnel.
 
-- [ ] **M3 — Items & progression** · `dev-M3-items-progression` · tag `v0.3.0`
+- [x] **M3 — Items & progression** · `dev-M3-items-progression` · tag `v0.3.0`
   - Coffres, inventaire (`I`), reliques lame / bombe / clé, porte verrouillée.
   - **Acceptation** : un passage est bloqué puis ouvert par un objet trouvé.
 

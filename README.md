@@ -7,7 +7,7 @@ Dreadnought sont réinterprétés dans un décor de ruines fantasy.
 
 Tous les visuels sont générés en code : aucun asset externe.
 
-**Statut** : M2 terminé (`v0.2.0`) — voir [ROADMAP.md](ROADMAP.md) et
+**Statut** : M3 terminé (`v0.3.0`) — voir [ROADMAP.md](ROADMAP.md) et
 [agent.md](agent.md).
 
 ## Lancer le jeu
@@ -27,8 +27,14 @@ modules ES (`file://` ne fonctionne pas).
 | --- | --- |
 | Flèches / WASD | Déplacement |
 | Espace | Attaque à l'épée |
+| B | Bombe (détruit les murs fissurés, relique requise) |
 | I | Inventaire |
 | Échap | Pause |
+| R | Rejouer après une défaite |
+
+Trois reliques sont à trouver dans des coffres : la **lame** (épée plus
+longue et 2 dégâts), la **bombe** (ouvre les murs fissurés) et la **clé**
+(ouvre les portes dorées menant au Gardien).
 
 ## Structure
 

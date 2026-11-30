@@ -42,12 +42,13 @@ starfall-ruins/
     config.js        <- constantes, résolution, palette
     input.js         <- clavier : état maintenu / appuyé une fois, axis()
     render.js        <- primitives Canvas (clear, rect, text, panel, grid)
-    map.js           <- 7 salles 30x20 tuiles, collisions, portes, rendu
+    map.js           <- 7 salles, collisions, portes, coffres, murs fissurés
     entities.js      <- joueur (épée/PV), 4 ennemis, projectiles
-    game.js          <- machine à états title / playing / paused, caméra
+    game.js          <- états title/playing/paused/inventory/gameover, reliques
     main.js          <- boucle à pas fixe 60 FPS, hook #debug
   tests/
     logic-m2.mjs     <- vérifications headless du combat
+    logic-m3.mjs     <- vérifications headless de la progression
     .gitkeep         <- smoke test prévu en M5
 ```
 
@@ -59,7 +60,7 @@ main  (stable, toujours jouable)
         ├── dev-M0-foundations  (fusionnée et supprimée)
         ├── dev-M1-world-movement  (fusionnée et supprimée)
         ├── dev-M2-combat-enemies  (fusionnée et supprimée)
-        ├── dev-M3-items-progression
+        ├── dev-M3-items-progression  (fusionnée et supprimée)
         ├── dev-M4-boss-loop
         └── dev-M5-polish-tests
 ```
@@ -69,9 +70,10 @@ main  (stable, toujours jouable)
 - Commits préfixés `feat(Mx):`, `fix(Mx):`, `docs(Mx):`.
 - Fin de milestone : merge `dev-Mx` → `dev` → `main`, tag annoté `v0.x.0` sur
   `main`, suppression de la branche de milestone, mise à jour de ce fichier.
-- Remote `origin` : `https://github.com/fotsanickson/starfall-ruins.git`
-  (préconfiguré, **dépôt GitHub pas encore créé** — le créer avant le premier
-  `git push`).
+- Remote `origin` : `https://github.com/fotsanickson/starfall-ruins.git`.
+  Dépôt GitHub **créé et poussé** : `main`, `dev` et les tags `v0.0.1` →
+  `v0.2.0` sont en ligne ; les pushes suivants se font avec
+  `git push origin <branche>` et `git push origin --tags`.
 
 ## 5. État des milestones
 
@@ -80,7 +82,7 @@ main  (stable, toujours jouable)
 | M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [x] terminé |
 | M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [x] terminé |
 | M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [x] terminé |
-| M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [ ] à faire |
+| M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [x] terminé |
 | M4 — Boss & boucle complète | `dev-M4-boss-loop` | `v0.4.0` | [ ] à faire |
 | M5 — Finition & tests | `dev-M5-polish-tests` | `v0.5.0` | [ ] à faire |
 
@@ -92,8 +94,14 @@ main  (stable, toujours jouable)
 - M2 validé : épée, 3 PV, invulnérabilité, HUD cœurs, mort/restart,
   Drone/Darter/Gunner/Tank, projectiles, portes verrouillées pendant le
   combat, **0 erreur console** dans le navigateur.
-- Test logique Node : `M2 LOGIC OK | sword=ok invuln=ok bullets=ok doors=ok
-  gameover=ok` (`tests/logic-m2.mjs`).
+- M3 validé dans le navigateur : 3 coffres, reliques lame (2 dégâts / portée
+  18), bombe (`B` détruit les murs fissurés), clé (portes dorées de la salle 6),
+  inventaire (`I`), messages d'événement, reset complet en **0 erreur console**.
+- Tests logiques Node verts : `M2 LOGIC OK` et
+  `M3 LOGIC OK | chests=ok blade=ok bomb=ok key=ok inventory=ok reset=ok`.
+- Correctif input majeur : `Input.consume()` et `endFrame()` ne nettoient que
+  les appuis traités — une touche arrivée après la dernière update n'est plus
+  perdue, et un appui n'est plus traité deux fois dans la même frame.
 - `window.__game` est exposé avec `#debug` dans l'URL pour les tests.
 - Serveur local utilisé pour la vérification : `python -m http.server 8000`.
 
@@ -133,15 +141,18 @@ python -m http.server 8000      # puis http://localhost:8000
 
 ## 8. Prochaine action
 
-Commencer **M3 — Items & progression** sur `dev-M3-items-progression` :
-coffres, inventaire (touche `I`), reliques lame / bombe / clé, porte
-verrouillée ouvrable uniquement avec la clé. Réutiliser `Player`, `GameMap`,
-les ennemis et la caméra sans les réécrire.
+Commencer **M4 — Boss & boucle complète** sur `dev-M4-boss-loop` : salle
+finale (salle 6), boss Dreadnought à 2 phases sous 50 % de PV, barre de PV,
+attaques télégraphiées, écran de victoire et reset de run. Réutiliser
+`Player`, `GameMap`, les ennemis, les reliques et la caméra sans les réécrire.
 
 ## 9. Points à confirmer avec l'utilisateur
 
-- Créer le dépôt GitHub vide `fotsanickson/starfall-ruins` avant le premier push.
-- Reliques M3 : lame (portée/dégâts), bombe (ouvre un passage), clé (accès au
-  boss) — valider ou remplacer.
+- ✅ Dépôt GitHub créé et poussé (demande réglée le 30/11/2026).
+- ✅ Reliques M3 retenues telles quelles (demande réglée).
+- Retour utilisateur (30/11/2026) : l'interface est jugée « trop carrée » —
+  proposer une amélioration du rendu/scaling **avant** toute modification.
+- Retour utilisateur (30/11/2026) : repasser en **mode confirmation avant
+  action** après M3 (ne pas enchaîner M4/M5 automatiquement).
 - Ajouts ultérieurs possibles : audio WebAudio minimal, filtre CRT, sauvegarde
   localStorage.

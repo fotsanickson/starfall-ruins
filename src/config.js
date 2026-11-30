@@ -3,7 +3,7 @@
 // en nearest-neighbor pour conserver un rendu pixel-art net.
 
 export const TITLE = "STARFALL : LES RUINES";
-export const VERSION = "v0.1.0";
+export const VERSION = "v0.3.0";
 
 export const VIRTUAL_W = 320;
 export const VIRTUAL_H = 240;
@@ -58,4 +58,16 @@ export const COLORS = Object.freeze({
   heart: "#e0485c",
   heartEmpty: "#40202c",
   sword: "#f4f6ff",
+
+  // Items & progression (M3)
+  chest: "#8a5a2c",
+  chestOpen: "#5a3a1c",
+  chestTrim: "#f2d47a",
+  cracked: "#4a3a32",
+  crackedDark: "#2a2020",
+  locked: "#7a5a2c",
+  lockedGlow: "#c8a040",
+  bladeRelic: "#cfe8ff",
+  bombRelic: "#e0703c",
+  keyRelic: "#f2d47a",
 });

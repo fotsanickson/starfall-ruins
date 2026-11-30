@@ -26,6 +26,10 @@ export class Player {
     this.attackTimer = 0;
     this.attackCooldown = 0;
     this.deadTimer = 0;
+
+    // Amélioré par la relique lame (M3).
+    this.attackDamage = 1;
+    this.attackReach = 14;
   }
 
   get centerX() {
@@ -84,7 +88,7 @@ export class Player {
   }
 
   attackBox() {
-    const reach = 14;
+    const reach = this.attackReach;
     const thick = 10;
     switch (this.facing) {
       case "up": return { x: this.centerX - thick / 2, y: this.y - reach + 2, w: thick, h: reach };

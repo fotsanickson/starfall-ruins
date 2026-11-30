@@ -1,6 +1,7 @@
-// Salles, tuiles, collisions et portes — M1.
+// Salles, tuiles, collisions, portes et progression — M1 à M3.
 // Les 7 salles forment un petit graphe : le joueur passe d'une salle à
 // l'autre en marchant sur une porte, placée au milieu d'un côté.
+// M3 ajoute les coffres, les murs fissurés et les portes verrouillées.
 
 import {
   COLORS, ROOM_COLS, ROOM_H, ROOM_ROWS, ROOM_W, TILE, VIRTUAL_H, VIRTUAL_W,
@@ -10,6 +11,8 @@ import { rect } from "./render.js";
 export const TILE_FLOOR = 0;
 export const TILE_WALL = 1;
 export const TILE_DOOR = 2;
+export const TILE_CRACKED = 3;
+export const TILE_LOCKED_DOOR = 4;
 
 export const OPPOSITE = Object.freeze({ N: "S", S: "N", E: "W", W: "E" });
 
@@ -36,6 +39,19 @@ const LINKS = [
   { N: 4, E: 3 },
   { N: 2, W: 3 },
 ];
+
+// Toutes les portes menant à la salle 6 (le Gardien) exigent la clé.
+const LOCKED_ROOM = 6;
+
+// Coffres : salle -> position en tuiles -> relique.
+const CHESTS = {
+  1: [{ tx: 15, ty: 4, relic: "blade" }],
+  4: [{ tx: 8, ty: 15, relic: "bomb" }],
+  5: [{ tx: 22, ty: 5, relic: "key" }],
+};
+
+// La chapelle (salle 5) cache la clé derrière une chambre scellée.
+const SEALED_ROOM = 5;
 
 function makeRandom(seed) {
   let state = seed >>> 0;
@@ -83,18 +99,19 @@ export class GameMap {
 
     // Portes aux milieux des côtés reliés.
     const doors = {};
+    const lockedDoors = new Set();
     const cx = Math.floor(ROOM_COLS / 2);
     const cy = Math.floor(ROOM_ROWS / 2);
-    if (links.N !== undefined) { grid[0][cx] = TILE_DOOR; doors.N = { x: cx, y: 0 }; }
-    if (links.S !== undefined) {
-      grid[ROOM_ROWS - 1][cx] = TILE_DOOR;
-      doors.S = { x: cx, y: ROOM_ROWS - 1 };
-    }
-    if (links.W !== undefined) { grid[cy][0] = TILE_DOOR; doors.W = { x: 0, y: cy }; }
-    if (links.E !== undefined) {
-      grid[cy][ROOM_COLS - 1] = TILE_DOOR;
-      doors.E = { x: ROOM_COLS - 1, y: cy };
-    }
+    const addDoor = (side, x, y) => {
+      const locked = index === LOCKED_ROOM || links[side] === LOCKED_ROOM;
+      grid[y][x] = locked ? TILE_LOCKED_DOOR : TILE_DOOR;
+      doors[side] = { x, y, locked };
+      if (locked) lockedDoors.add(side);
+    };
+    if (links.N !== undefined) addDoor("N", cx, 0);
+    if (links.S !== undefined) addDoor("S", cx, ROOM_ROWS - 1);
+    if (links.W !== undefined) addDoor("W", 0, cy);
+    if (links.E !== undefined) addDoor("E", ROOM_COLS - 1, cy);
 
     // On dégage l'accès à chaque porte pour éviter un mur bloquant.
     for (const door of Object.values(doors)) {
@@ -103,7 +120,38 @@ export class GameMap {
           const x = door.x + dx;
           const y = door.y + dy;
           if (x < 0 || y < 0 || x >= ROOM_COLS || y >= ROOM_ROWS) continue;
-          if (grid[y][x] !== TILE_DOOR) grid[y][x] = TILE_FLOOR;
+          if (grid[y][x] !== TILE_DOOR && grid[y][x] !== TILE_LOCKED_DOOR) {
+            grid[y][x] = TILE_FLOOR;
+          }
+        }
+      }
+    }
+
+    // Chambre scellée de la chapelle : le pourtour est fissuré, l'intérieur
+    // contient le coffre de la clé. Il faut la bombe pour y entrer.
+    if (index === SEALED_ROOM) {
+      for (let y = 2; y <= 8; y += 1) {
+        for (let x = 19; x <= 25; x += 1) grid[y][x] = TILE_FLOOR;
+      }
+      for (let y = 3; y <= 7; y += 1) {
+        for (let x = 20; x <= 24; x += 1) {
+          if (x === 20 || x === 24 || y === 3 || y === 7) {
+            grid[y][x] = TILE_CRACKED;
+          }
+        }
+      }
+    }
+
+    // Coffres : on dégage une petite zone autour de chaque emplacement.
+    const roomChests = (CHESTS[index] || []).map((chest) => ({ ...chest, opened: false }));
+    for (const chest of roomChests) {
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const x = chest.tx + dx;
+          const y = chest.ty + dy;
+          if (x > 0 && y > 0 && x < ROOM_COLS - 1 && y < ROOM_ROWS - 1) {
+            grid[y][x] = TILE_FLOOR;
+          }
         }
       }
     }
@@ -124,7 +172,10 @@ export class GameMap {
         const farFromDoors = Object.values(doors).every(
           (door) => Math.hypot(tx - door.x, ty - door.y) > 2
         );
-        if (grid[ty][tx] === TILE_FLOOR && farFromCenter && farFromDoors) {
+        const farFromChests = roomChests.every(
+          (chest) => Math.hypot(tx - chest.tx, ty - chest.ty) > 3
+        );
+        if (grid[ty][tx] === TILE_FLOOR && farFromCenter && farFromDoors && farFromChests) {
           spawns.push({
             kind: pool[i % pool.length],
             x: (tx + 0.5) * TILE,
@@ -140,8 +191,11 @@ export class GameMap {
       name: ROOM_NAMES[index],
       grid,
       doors,
+      lockedDoors,
       links,
       spawns,
+      chests: roomChests,
+      initialGrid: grid.map((row) => [...row]),
       width: ROOM_W,
       height: ROOM_H,
     };
@@ -153,7 +207,8 @@ export class GameMap {
   }
 
   isSolidPixel(x, y) {
-    return this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE)) === TILE_WALL;
+    const tile = this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE));
+    return tile === TILE_WALL || tile === TILE_CRACKED;
   }
 
   // Collision AABB : on teste les quatre coins de la boîte.
@@ -173,6 +228,27 @@ export class GameMap {
       if (door.x === tx && door.y === ty) return side;
     }
     return null;
+  }
+
+  isLockedDoor(side) {
+    return this.room.lockedDoors.has(side);
+  }
+
+  // La bombe détruit les tuiles fissurées proches du joueur.
+  breakCrackedNear(x, y, radius = 26) {
+    let broken = 0;
+    for (let ty = 0; ty < ROOM_ROWS; ty += 1) {
+      for (let tx = 0; tx < ROOM_COLS; tx += 1) {
+        if (this.room.grid[ty][tx] !== TILE_CRACKED) continue;
+        const dx = (tx + 0.5) * TILE - x;
+        const dy = (ty + 0.5) * TILE - y;
+        if (Math.hypot(dx, dy) <= radius) {
+          this.room.grid[ty][tx] = TILE_FLOOR;
+          broken += 1;
+        }
+      }
+    }
+    return broken;
   }
 
   // Point d'arrivée dans la salle courante, un peu à l'intérieur.
@@ -196,9 +272,19 @@ export class GameMap {
     this.room = this.rooms[index];
     return this.spawnPoint(entrySide);
   }
+
+  // Remet coffres et murs fissurés dans leur état initial (nouvelle run).
+  reset() {
+    for (const room of this.rooms) {
+      room.grid = room.initialGrid.map((row) => [...row]);
+      for (const chest of room.chests) chest.opened = false;
+    }
+    this.current = 0;
+    this.room = this.rooms[0];
+  }
 }
 
-export function drawRoom(ctx, room, camera) {
+export function drawRoom(ctx, room, camera, time = 0) {
   const firstX = Math.max(0, Math.floor(camera.x / TILE));
   const lastX = Math.min(ROOM_COLS - 1, Math.floor((camera.x + VIRTUAL_W) / TILE));
   const firstY = Math.max(0, Math.floor(camera.y / TILE));
@@ -215,6 +301,18 @@ export function drawRoom(ctx, room, camera) {
         rect(ctx, px, py, TILE, 3, COLORS.stoneLight);
         rect(ctx, px + (ty % 2 === 0 ? 4 : 11), py + 3, 1, TILE - 3, COLORS.stone);
         rect(ctx, px, py + 9, TILE, 1, COLORS.stone);
+      } else if (tile === TILE_CRACKED) {
+        rect(ctx, px, py, TILE, TILE, COLORS.crackedDark);
+        rect(ctx, px + 1, py + 1, TILE - 2, TILE - 2, COLORS.cracked);
+        rect(ctx, px + 3, py + 2, 1, 6, COLORS.crackedDark);
+        rect(ctx, px + 4, py + 7, 5, 1, COLORS.crackedDark);
+        rect(ctx, px + 9, py + 8, 1, 5, COLORS.crackedDark);
+        rect(ctx, px + 6, py + 12, 4, 1, COLORS.crackedDark);
+      } else if (tile === TILE_LOCKED_DOOR) {
+        rect(ctx, px, py, TILE, TILE, COLORS.lockedGlow);
+        rect(ctx, px + 2, py + 2, TILE - 4, TILE - 2, COLORS.locked);
+        rect(ctx, px + 6, py + 7, 4, 4, COLORS.keyRelic);
+        rect(ctx, px + 7, py + 5, 2, 3, COLORS.keyRelic);
       } else if (tile === TILE_DOOR) {
         rect(ctx, px, py, TILE, TILE, COLORS.doorGlow);
         rect(ctx, px + 2, py + 2, TILE - 4, TILE - 2, COLORS.door);
@@ -229,6 +327,21 @@ export function drawRoom(ctx, room, camera) {
           rect(ctx, px + 11, py + 10, 3, 2, COLORS.moss);
         }
       }
+    }
+  }
+
+  for (const chest of room.chests) {
+    const x = Math.round((chest.tx + 0.12) * TILE - camera.x);
+    const y = Math.round((chest.ty + 0.3) * TILE - camera.y + Math.sin(time * 2) * 0.5);
+    if (chest.opened) {
+      rect(ctx, x, y + 4, 12, 6, COLORS.chestOpen);
+      rect(ctx, x - 1, y + 1, 14, 3, COLORS.chest);
+      rect(ctx, x + 5, y + 6, 2, 2, COLORS.chestTrim);
+    } else {
+      rect(ctx, x, y + 3, 12, 7, COLORS.chest);
+      rect(ctx, x, y + 2, 12, 3, COLORS.chestTrim);
+      rect(ctx, x + 5, y + 5, 2, 3, COLORS.lockedGlow);
+      rect(ctx, x + 1, y + 9, 10, 1, COLORS.chestOpen);
     }
   }
 }

@@ -4,13 +4,14 @@
 const GAME_KEYS = new Set([
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "KeyW", "KeyA", "KeyS", "KeyD",
-  "Space", "Enter", "Escape", "KeyI", "KeyR", "KeyM",
+  "Space", "Enter", "Escape", "KeyI", "KeyR", "KeyM", "KeyB",
 ]);
 
 export class Input {
   constructor(target = window) {
     this.down = new Set();
     this.pressed = new Set();
+    this.seen = new Set();
 
     this._onKeyDown = (event) => {
       if (GAME_KEYS.has(event.code)) event.preventDefault();
@@ -26,6 +27,7 @@ export class Input {
     this._onBlur = () => {
       this.down.clear();
       this.pressed.clear();
+      this.seen.clear();
     };
 
     target.addEventListener("keydown", this._onKeyDown);
@@ -38,7 +40,16 @@ export class Input {
   }
 
   wasPressed(code) {
-    return this.pressed.has(code);
+    if (!this.pressed.has(code)) return false;
+    this.seen.add(code);
+    return true;
+  }
+
+  // Retire un appui "une fois" après qu'il a été traité, pour éviter qu'un
+  // second pas fixe de la même frame le retraite.
+  consume(code) {
+    this.pressed.delete(code);
+    this.seen.delete(code);
   }
 
   // Retourne un vecteur normalisé pour les déplacements en 8 directions.
@@ -54,7 +65,10 @@ export class Input {
   }
 
   // Appelé une fois par frame, après tous les updates à pas fixe.
+  // Seuls les appuis déjà traités sont effacés : une touche arrivée après le
+  // dernier update reste disponible pour la frame suivante.
   endFrame() {
-    this.pressed.clear();
+    for (const code of this.seen) this.pressed.delete(code);
+    this.seen.clear();
   }
 }
