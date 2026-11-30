@@ -1,0 +1,22 @@
+# Python / outillage local
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# JavaScript / Node
+node_modules/
+coverage/
+*.log
+
+# Sauvegardes et temporaires
+save.json
+highscore.json
+*.tmp
+
+# OS / éditeur
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

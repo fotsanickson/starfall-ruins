@@ -1,0 +1,124 @@
+# agent.md — mémoire de développement
+
+Ce fichier est la **source de vérité** pour toute reprise du développement.
+Le lire avant toute modification, et le mettre à jour à la fin de chaque
+milestone. Roadmap détaillée : [ROADMAP.md](ROADMAP.md).
+
+## 1. Projet
+
+- **Nom** : STARFALL : LES RUINES.
+- **Objectif** : action-aventure 2D top-down, crossover avec STARFALL
+  (https://github.com/fotsanickson/starfall), thème ruines fantasy.
+- **Périmètre v1** : 6–8 salles, 4 types d'ennemis, 3 reliques, un boss final
+  à 2 phases, écran de victoire.
+- **Crossover retenu** : ennemis (Drone, Darter, Gunner, Tank) et boss
+  Dreadnought uniquement.
+- **Exclu de la v1** : power-ups W/S/B/L, combo x5, palette néon, filtre CRT,
+  chiptune, sauvegarde `localStorage`.
+
+## 2. Stack et conventions
+
+- HTML5 + **JavaScript vanilla**, Canvas 2D, **ES modules** (pas de bundler,
+  pas de dépendance npm).
+- Résolution logique **320x240**, mise à l'échelle en `image-rendering:
+  pixelated`, boucle à pas fixe **60 FPS**.
+- Sprites et effets **générés en code**, aucun asset externe.
+- Style de code : 2 espaces, noms en `camelCase`, constantes en `SCREAMING_SNAKE_CASE`,
+  commentaires en français.
+- Fichiers : `src/main.js` (bootstrap), `config.js` (constantes), `input.js`,
+  `render.js`, `map.js`, `entities.js`, `boss.js`, `game.js`.
+
+## 3. Arborescence actuelle
+
+```text
+starfall-ruins/
+  .gitignore
+  README.md
+  ROADMAP.md
+  agent.md           <- ce fichier
+  index.html         <- Canvas 320x240, charge src/main.js en module
+  src/
+    main.js          <- squelette de boucle (M0)
+  tests/
+    .gitkeep         <- smoke test prévu en M5
+```
+
+## 4. Stratégie de branches
+
+```text
+main  (stable, toujours jouable)
+  └── dev  (intégration)
+        ├── dev/M0-foundations
+        ├── dev/M1-world-movement
+        ├── dev/M2-combat-enemies
+        ├── dev/M3-items-progression
+        ├── dev/M4-boss-loop
+        └── dev/M5-polish-tests
+```
+
+- Les six branches de milestone existent déjà, créées depuis `dev` sur le
+  commit initial. Travailler sur `dev/Mx-...`, jamais directement sur `main`.
+- Commits préfixés `feat(Mx):`, `fix(Mx):`, `docs(Mx):`.
+- Fin de milestone : merge `dev/Mx` → `dev` → `main`, tag annoté `v0.x.0` sur
+  `main`, suppression de la branche de milestone, mise à jour de ce fichier.
+- Remote `origin` : `https://github.com/fotsanickson/starfall-ruins.git`
+  (préconfiguré, **dépôt GitHub pas encore créé** — le créer avant le premier
+  `git push`).
+
+## 5. État des milestones
+
+| Milestone | Branche | Tag | État |
+| --- | --- | --- | --- |
+| M0 — Fondations | `dev/M0-foundations` | `v0.0.1` | [ ] à faire |
+| M1 — Monde & déplacement | `dev/M1-world-movement` | `v0.1.0` | [ ] à faire |
+| M2 — Combat & ennemis | `dev/M2-combat-enemies` | `v0.2.0` | [ ] à faire |
+| M3 — Items & progression | `dev/M3-items-progression` | `v0.3.0` | [ ] à faire |
+| M4 — Boss & boucle complète | `dev/M4-boss-loop` | `v0.4.0` | [ ] à faire |
+| M5 — Finition & tests | `dev/M5-polish-tests` | `v0.5.0` | [ ] à faire |
+
+## 6. Commandes utiles
+
+PowerShell (les outils ne sont **pas** dans le PATH sur cette machine) :
+
+```powershell
+$git = 'C:\Program Files\Git\cmd\git.exe'
+$node = 'C:\Program Files\nodejs\node.exe'
+
+# Lancer le jeu
+python -m http.server 8000      # puis http://localhost:8000
+
+# Git (le partage UNC exige safe.directory)
+& $git -c safe.directory='*' switch -c dev/M1-world-movement dev
+& $git -c safe.directory='*' add .
+& $git -c safe.directory='*' commit -m "feat(M1): ..."
+& $git -c safe.directory='*' tag -a v0.1.0 -m "M1"
+
+# Test de fumée (à partir de M5)
+& $node tests/smoke.mjs
+```
+
+## 7. Particularités de l'environnement
+
+- Le workspace est un **partage UNC** :
+  `\\e-srvdata.ensimlan.univ-lemans.fr\e2508372\Home\Documents\Projet par défaut`.
+- `git` est installé mais **pas dans le PATH** : toujours utiliser le chemin
+  complet et `-c safe.directory='*'`, sinon erreur « dubious ownership ».
+- `node` est installé (`C:\Program Files\nodejs\node.exe`) mais pas dans le PATH.
+- `python` 3.14.8 est disponible dans le PATH.
+- `gh` (GitHub CLI) n'est pas installé : créer le dépôt GitHub via le site web
+  ou fournir un accès/token pour le créer via l'API.
+
+## 8. Prochaine action
+
+Commencer **M0** sur `dev/M0-foundations` : remplacer le squelette de
+`src/main.js` par la vraie boucle de jeu (input, états titre/jeu/pause, rendu
+320x240), vérifier l'absence d'erreur console, puis merger dans `dev` et taguer
+`v0.0.1`.
+
+## 9. Points à confirmer avec l'utilisateur
+
+- Créer le dépôt GitHub vide `fotsanickson/starfall-ruins` avant le premier push.
+- Reliques M3 : lame (portée/dégâts), bombe (ouvre un passage), clé (accès au
+  boss) — valider ou remplacer.
+- Ajouts ultérieurs possibles : audio WebAudio minimal, filtre CRT, sauvegarde
+  localStorage.
