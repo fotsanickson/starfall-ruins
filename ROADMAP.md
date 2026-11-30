@@ -23,7 +23,7 @@
 
 ## Milestones
 
-- [ ] **M0 — Fondations** · `dev-M0-foundations` · tag `v0.0.1`
+- [x] **M0 — Fondations** · `dev-M0-foundations` · tag `v0.0.1`
   - Dépôt, ignore, README, ROADMAP, agent.md, `index.html`, boucle de jeu,
     input clavier, canvas mis à l'échelle.
   - **Acceptation** : `python -m http.server 8000` → écran stable, 0 erreur

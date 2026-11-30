@@ -37,8 +37,13 @@ starfall-ruins/
   ROADMAP.md
   agent.md           <- ce fichier
   index.html         <- Canvas 320x240, charge src/main.js en module
+  package.json       <- type: module (aucune dépendance)
   src/
-    main.js          <- squelette de boucle (M0)
+    config.js        <- constantes, résolution, palette
+    input.js         <- clavier : état maintenu / appuyé une fois, axis()
+    render.js        <- primitives Canvas (clear, rect, text, panel, grid)
+    game.js          <- machine à états title / playing / paused
+    main.js          <- boucle à pas fixe 60 FPS
   tests/
     .gitkeep         <- smoke test prévu en M5
 ```
@@ -48,7 +53,7 @@ starfall-ruins/
 ```text
 main  (stable, toujours jouable)
   └── dev  (intégration)
-        ├── dev-M0-foundations
+        ├── dev-M0-foundations  (fusionnée et supprimée)
         ├── dev-M1-world-movement
         ├── dev-M2-combat-enemies
         ├── dev-M3-items-progression
@@ -69,12 +74,22 @@ main  (stable, toujours jouable)
 
 | Milestone | Branche | Tag | État |
 | --- | --- | --- | --- |
-| M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [ ] à faire |
+| M0 — Fondations | `dev-M0-foundations` | `v0.0.1` | [x] terminé |
 | M1 — Monde & déplacement | `dev-M1-world-movement` | `v0.1.0` | [ ] à faire |
 | M2 — Combat & ennemis | `dev-M2-combat-enemies` | `v0.2.0` | [ ] à faire |
 | M3 — Items & progression | `dev-M3-items-progression` | `v0.3.0` | [ ] à faire |
 | M4 — Boss & boucle complète | `dev-M4-boss-loop` | `v0.4.0` | [ ] à faire |
 | M5 — Finition & tests | `dev-M5-polish-tests` | `v0.5.0` | [ ] à faire |
+
+## 5.1 État courant (30/11/2026)
+
+- M0 validé dans le navigateur : `titre -> jeu -> pause -> reprise`,
+  **0 erreur console**.
+- Boucle à pas fixe 60 FPS, input clavier et rendu 320x240 en place.
+- Vérification syntaxique des modules avec Node : OK.
+- `dev-M0-foundations` fusionnée dans `dev` puis `main`, tag `v0.0.1`,
+  branche supprimée.
+- Serveur local utilisé pour la vérification : `python -m http.server 8000`.
 
 ## 6. Commandes utiles
 
@@ -110,10 +125,10 @@ python -m http.server 8000      # puis http://localhost:8000
 
 ## 8. Prochaine action
 
-Commencer **M0** sur `dev-M0-foundations` : remplacer le squelette de
-`src/main.js` par la vraie boucle de jeu (input, états titre/jeu/pause, rendu
-320x240), vérifier l'absence d'erreur console, puis merger dans `dev` et taguer
-`v0.0.1`.
+Commencer **M1 — Monde & déplacement** sur `dev-M1-world-movement` :
+tuiles 16 px, 6 à 8 salles, collisions AABB, caméra, portes et sprites
+pixel art procéduraux. Le squelette M0 fournit déjà la boucle, l'input et les
+états titre/jeu/pause : ne pas les réécrire, les étendre.
 
 ## 9. Points à confirmer avec l'utilisateur
 

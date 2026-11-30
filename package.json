@@ -1,0 +1,7 @@
+{
+  "name": "starfall-ruins",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Crossover retro top-down action-adventure with STARFALL — vanilla JS + Canvas"
+}
